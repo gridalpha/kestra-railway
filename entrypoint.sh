@@ -112,6 +112,12 @@ ADMIN_PASS="${KESTRA_BASIC_AUTH_PASSWORD:-}"
 # Used for the links Kestra puts in notifications. RAILWAY_PUBLIC_DOMAIN only
 # exists on the service that owns the domain, hence the explicit override.
 SITE_URL="${KESTRA_URL:-}"
+# On a template's very first boot the domain may not exist yet, so a
+# `https://${{RAILWAY_PUBLIC_DOMAIN}}/` reference resolves to a bare scheme.
+# Treat that as unset rather than writing a hostless URL into the config.
+case "${SITE_URL}" in
+    http://|https://|http:///|https:///) SITE_URL="" ;;
+esac
 if [[ -z "${SITE_URL}" && -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]]; then
     SITE_URL="https://${RAILWAY_PUBLIC_DOMAIN}/"
 fi
